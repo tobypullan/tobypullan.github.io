@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Does the US regain its AI lead after a pause?</title>
+<meta name="description" content="An interactive model of whether the US regains its AI lead over China after a pause. Change the assumptions and see what happens.">
+<style>
+:root{--ink:#1a1a1a;--soft:#5c5f63;--rule:#d5d8dc;--panel:#f4f6f8;--us:#2f7fd6;--us-ink:#1c5fa8;--cn:#dd6417;--cn-ink:#a8470b;
+--sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;--serif:Charter,"Bitstream Charter","Sitka Text",Cambria,Georgia,serif;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.5 var(--sans)}
+.wrap{max-width:1140px;margin:0 auto;padding:0 24px}
+a{color:var(--us-ink)}
+h1{font:600 1.25rem/1.3 var(--sans);margin:0 0 6px}
+h2{font:600 1.05rem/1.35 var(--sans);margin:0}
+header.top{padding:32px 0 8px}
+header.top p{margin:0;max-width:68ch;color:var(--soft)}
+.answer{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--rule);padding:14px 0 12px}
+.answer .big{font:400 clamp(1.45rem,3.6vw,2.3rem)/1.2 var(--serif);margin:0;font-variant-numeric:tabular-nums}
+.answer .sub{margin:4px 0 0;color:var(--soft)}
+main{display:grid;grid-template-columns:350px minmax(0,1fr);gap:40px;padding-top:24px;padding-bottom:32px;align-items:start}
+.charts{position:sticky;top:122px}
+.charts section+section{margin-top:14px}
+.charts p{margin:2px 0 4px;color:var(--soft);font-size:.9rem}
+svg{display:block;width:100%;touch-action:pan-y;font:13px var(--sans)}
+svg text{fill:var(--ink)}
+svg .tick{fill:var(--soft);font-size:12px;font-variant-numeric:tabular-nums}
+svg .halo{paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
+.monthrow{display:flex;gap:14px;align-items:center;margin:4px 0 0;font-size:.9rem}
+.monthrow input{flex:1;max-width:320px}
+fieldset{border:0;margin:0;padding:0 0 22px;min-width:0}
+fieldset+fieldset{border-top:1px solid var(--rule);padding-top:18px}
+legend{float:left;width:100%;font-weight:600;padding:0;margin-bottom:8px}
+legend+*{clear:both}
+.ctl{margin-bottom:16px}
+.ctl:last-child{margin-bottom:0}
+.row{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.row label{font-size:.95rem}
+.row output{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.help{margin:2px 0 0;font-size:.85rem;line-height:1.42;color:var(--soft)}
+.slider{position:relative;padding-bottom:7px}
+.slider i{position:absolute;bottom:1px;width:2px;height:7px;margin-left:-1px;background:var(--soft)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:24px;background:none;margin:0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:4px;background:var(--rule);border-radius:2px}
+input[type=range]::-moz-range-track{height:4px;background:var(--rule);border-radius:2px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;margin-top:-7px;border-radius:50%;background:var(--ink);border:2px solid #fff;box-shadow:0 0 0 1px var(--ink)}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--ink);border:2px solid #fff;box-shadow:0 0 0 1px var(--ink)}
+:focus-visible{outline:2px solid var(--us);outline-offset:2px;border-radius:3px}
+button,select{font:inherit;font-size:.88rem;color:var(--ink);background:#fff;border:1px solid #a9aeb4;border-radius:4px;padding:6px 10px;cursor:pointer}
+select{width:100%;margin-top:4px}
+button:hover,select:hover{border-color:var(--ink)}
+button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.presets{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}
+details{border-top:1px solid var(--rule);padding-top:14px}
+summary{cursor:pointer;font-weight:600;margin-bottom:14px}
+.notes{border-top:1px solid var(--rule);padding:28px 0 56px}
+.notes>div{max-width:72ch}
+.notes h2{margin:0 0 6px}
+.notes p,.notes ul{margin:0 0 14px}
+.notes li{margin-bottom:4px}
+.notes details{margin:6px 0 20px}
+.eq{background:var(--panel);padding:12px 16px;margin:0 0 14px;overflow-x:auto;font-family:var(--serif);line-height:1.9}
+.eq div{white-space:nowrap}
+@media(max-width:860px){.wrap{padding:0 16px}main{display:flex;flex-direction:column;gap:28px;align-items:stretch}.charts{position:static;order:-1}.answer .sub{font-size:.9rem}header.top{padding-top:22px}.controls{width:100%}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+<h1>Does the US regain its AI lead after a pause?</h1>
+<p>Suppose the US pauses AI development until the best US and Chinese models are level, at the point where AI can do AI research itself. Then the pause ends. Change the assumptions to see how far ahead the US gets.</p>
+</div></header>
+<div class="answer"><div class="wrap" role="status" aria-live="polite"><p class="big" id="big"></p><p class="sub" id="sub"></p></div></div>
+<div class="wrap"><main>
+<form class="controls" id="controls" onsubmit="return false">
+<div class="actions"><button type="button" id="reset">Reset to defaults</button><button type="button" id="copy">Copy link to these settings</button></div>
+<fieldset><legend>Compute</legend>
+<div class="ctl"><div class="presets" id="cnPresets" role="group" aria-label="Chinese project size"></div><div data-s="cn"></div></div>
+<div class="ctl"><div data-s="us"></div><div class="presets" id="usPresets" role="group" aria-label="US project size"></div></div>
+</fieldset>
+<fieldset><legend>Parallel scaling</legend>
+<div class="ctl" data-s="lam"></div>
+<div class="ctl"><label for="lamPath">As a lab runs more agents, this factor</label><select id="lamPath"><option value="constant">stays the same (default)</option><option value="improves">improves</option><option value="declines">declines</option><option value="wall">hits a wall</option></select><p class="help">It has only been measured for teams of up to 100 agents.</p></div>
+</fieldset>
+<fieldset><legend>Diffusion</legend>
+<div class="ctl" data-s="lag"></div>
+<div class="ctl"><label for="difPath">After the pause, diffusion</label><select id="difPath"><option value="constant">stays at this rate (default)</option><option value="security">halves every year (tighter security)</option><option value="faster">speeds up as China’s AI improves</option><option value="none">stops completely</option></select></div>
+</fieldset>
+<details id="more"><summary>More settings</summary><div data-s="pace" class="ctl"></div><div data-s="gu" class="ctl"></div><div data-s="gc" class="ctl"></div><div data-s="limit" class="ctl"></div><div data-s="alpha" class="ctl"></div><div data-s="beta" class="ctl"></div><div data-s="m" class="ctl"></div></details>
+</form>
+<div class="charts">
+<section><h2>Improvement in AI since the pause ended</h2><p>Each step up is a tenfold gain in effective compute. The dashed line is the lead: how much earlier one side was at the other’s level.</p><svg id="capChart" role="img" aria-label="Line chart of AI improvement in the US and China over 18 months"></svg></section>
+<section><h2>US lead, in months</h2><svg id="leadChart" role="img" aria-label="Line chart of the US lead over 18 months"></svg></section>
+<div class="monthrow"><label for="month">Measure the lead at month</label><input type="range" id="month" min="1" max="18" step="1" value="18"><output id="monthOut" for="month">18</output></div>
+</div>
+</main>
+<div class="notes"><div>
+<h2>How to read this</h2>
+<p>This is a simple model, not a forecast. Many of the settings are judgements, and the answer changes a lot when they do. The small mark under each slider shows its default.</p>
+<p>The model runs the same loop for each country. Better AI does more research, research improves AI software, and better software makes better AI. Each new idea is harder to find than the last, and progress slows towards a limit on how good software can get. The country that is behind also learns from the leader.</p>
+<p>It leaves out theft of model weights, human researchers and any change in who can buy chips.</p>
+<details><summary>Equations</summary>
+<div class="eq">
+<div><i>C</i> = <i>S</i> + <i>T</i></div>
+<div>d<i>S</i>/d<i>t</i> = <i>R</i> + <i>δ</i> max(0, <i>C</i><sub>rival</sub> − <i>C</i>)</div>
+<div><i>R</i> = <i>V</i><sub>0</sub> <i>X</i><sup>λ</sup> (1 − <i>S</i>/<i>S</i><sub>max</sub>)<sup><i>k</i></sup>, &nbsp; <i>k</i> = <i>m</i> <i>β</i> <i>S</i><sub>max</sub> ln 10</div>
+<div><i>X</i> = <i>L</i><sup>α</sup> <i>E</i><sup>1−α</sup>, &nbsp; <i>L</i> = <i>A</i> × 10<sup><i>mC</i></sup></div>
+<div><i>A</i>, <i>E</i> and 10<sup><i>T</i></sup> all grow with compute</div>
+</div>
+<p><i>C</i> is how good the AI is, <i>S</i> is AI software and <i>T</i> is compute for AI development, all counted in tenfold gains. <i>L</i> is research done by AI agents, <i>A</i> is the number of agents and <i>E</i> is compute for experiments. <i>δ</i> is 12 divided by the diffusion lag in months. Both countries start with <i>C</i> = 0, so the one with less compute starts with better software.</p>
+<p>If the parallel scaling factor changes with size, <i>X</i><sup>λ</sup> becomes 10 to the power of the sum of λ over each tenfold increase in research effort.</p>
+</details>
+<h2>Sources</h2>
+<ul>
+<li>Structure, starting pace, research weights and software limit: <a href="https://www.forethought.org/research/how-quick-and-big-would-a-software-intelligence-explosion-be">Davidson and Houlden, Forethought</a>. Diffusion, compute growth and the second country are additions.</li>
+<li>Compute and its growth: <a href="https://techstatecraft.org/compute">Center for Technology &amp; Statecraft</a>, median estimates for the end of 2026, in Nvidia B300 equivalents.</li>
+<li>Parallel scaling factor: <a href="https://www.anthropic.com/institute/scaling-agents">Anthropic</a>, one of 14 results.</li>
+<li>Average US lead of 7 months since 2023: <a href="https://epoch.ai/data-insights/us-vs-china-eci">Epoch AI</a>.</li>
+<li>The 10-month diffusion lag is a judgement.</li>
+</ul>
+</div></div>
+</div>
+<script>
+/* ---------- model ---------- */
+const N_US=43000, REF=1800, LN10=Math.LN10, log10=Math.log10;
+const DEF={cn:350,us:1800,lam:.61,lamPath:'constant',lag:10,difPath:'constant',pace:4,limit:11,alpha:.5,beta:.25,m:2,gu:2.8,gc:2.5};
+function lamAt(u,q){const x=Math.max(0,u-2),l=q.lam;let v=l;
+  if(q.lamPath==='improves')v=l+.1*x;else if(q.lamPath==='declines')v=l-.15*x;else if(q.lamPath==='wall')v=l/(1+Math.pow(10,1.5*(u-4)));
+  return Math.min(1,Math.max(0,v));}
+function simulate(q,years=3){
+  const H=.002,NG=30000,G=new Float64Array(NG+1);let p=lamAt(0,q);            // running total of lambda over log10 research effort
+  for(let i=1;i<=NG;i++){const v=lamAt(i*H,q);G[i]=G[i-1]+(p+v)/2*H;p=v;}
+  const g=u=>{const z=Math.min(Math.max(u/H,0),NG-1e-9),i=z|0;return G[i]+(G[i+1]-G[i])*(z-i);};
+  const g0=g(log10(N_US)),k=q.m*q.beta*q.limit,gu=log10(q.gu),gc=log10(q.gc);
+  const own=(chips,gr,t,c)=>{const s=c-gr*t+log10(REF/chips);if(s>=q.limit)return 0;
+    return q.pace*Math.pow(10,g(log10(N_US*chips/REF)+gr*t+q.alpha*q.m*c)-g0+k*Math.log(1-s/q.limit));};
+  const dif=(t,c)=>q.difPath==='none'?0:12/q.lag*(q.difPath==='security'?Math.pow(.5,t):q.difPath==='faster'?Math.pow(10,.1*c):1);
+  const f=(t,u,c)=>[gu+own(q.us,gu,t,u)+dif(t,u)*Math.max(0,c-u),gc+own(q.cn,gc,t,c)+dif(t,c)*Math.max(0,u-c)];
+  const T=[0],U=[0],C=[0];let t=0,u=0,c=0,h=1e-4,n=0;                          // Bogacki-Shampine 3(2) with adaptive steps
+  let a=f(t,u,c);
+  while(t<years-1e-12&&n++<200000){h=Math.min(h,years-t,.01);
+    const b=f(t+h/2,u+h/2*a[0],c+h/2*a[1]),d=f(t+.75*h,u+.75*h*b[0],c+.75*h*b[1]);
+    const u1=u+h*(2*a[0]+3*b[0]+4*d[0])/9,c1=c+h*(2*a[1]+3*b[1]+4*d[1])/9,e=f(t+h,u1,c1);
+    const er=Math.max(Math.abs(h*(-5/72*a[0]+b[0]/12+d[0]/9-e[0]/8)),Math.abs(h*(-5/72*a[1]+b[1]/12+d[1]/9-e[1]/8)))/1e-6;
+    if(er<=1||h<1e-9){t+=h;u=u1;c=c1;a=e;T.push(t);U.push(u);C.push(c);}
+    h*=Math.min(4,Math.max(.2,.9*Math.pow(er+1e-12,-1/3)));}
+  const L=T.map((x,i)=>12*(U[i]>=C[i]?x-interp(C[i],U,T):-(x-interp(U[i],C,T))));
+  return{T,U,C,L};}
+function interp(x,X,Y){let lo=0,hi=X.length-1;if(x<=X[0])return Y[0];if(x>=X[hi])return Y[hi];while(hi-lo>1){const m=(lo+hi)>>1;if(X[m]<=x)lo=m;else hi=m;}
+  return Y[lo]+(Y[hi]-Y[lo])*(x-X[lo])/(X[hi]-X[lo]||1);}
+if(typeof module!=='undefined')module.exports={simulate,interp,DEF};
+
+/* ---------- page ---------- */
+if(typeof document!=='undefined'){
+const $=id=>document.getElementById(id);
+const chips=k=>k>=1000?(k/1000).toFixed(k%100?2:1)+' million chips':Math.round(k)+',000 chips';
+const times=x=>x>=10?Math.round(x)+' times':(+x.toFixed(1))+' times';
+const S={
+ cn:{label:'Chinese project',min:20,max:3000,log:1,fmt:chips,help:q=>q.us>=q.cn?`The US starts with ${times(q.us/q.cn)} as much compute.`:`China starts with ${times(q.cn/q.us)} as much compute as the US.`},
+ us:{label:'US project',min:300,max:8000,log:1,fmt:chips,help:()=>'Chips are counted as Nvidia B300 equivalents.'},
+ lam:{label:'Parallel scaling factor, λ',min:.1,max:1,step:.01,fmt:v=>v.toFixed(2),help:q=>`How well research speeds up when a lab does more of it at once. Here, doubling agents and experiments makes research ${Math.pow(2,q.lam).toFixed(1)} times as fast.`},
+ lag:{label:'Diffusion lag',min:3,max:30,step:.5,fmt:v=>v+' months',help:q=>`How far behind China would settle if it only copied the US. Here, China closes ${(100/q.lag).toFixed(0)}% of the gap each month.`},
+ pace:{label:'Starting pace of US software progress',min:1,max:16,log:1,fmt:v=>v+' a year',help:()=>'In tenfold gains a year, for a lab with 1.8 million chips.'},
+ gu:{label:'US compute growth',min:1,max:4,step:.1,fmt:v=>v.toFixed(1)+'x a year'},
+ gc:{label:'Chinese compute growth',min:1,max:4,step:.1,fmt:v=>v.toFixed(1)+'x a year'},
+ limit:{label:'Limit on software',min:6,max:16,step:.5,fmt:v=>v+' tenfold gains',help:()=>'How much better AI software could ever get, compared with the US lab’s at the start.'},
+ alpha:{label:'Weight on agents’ research, α',min:.3,max:.7,step:.05,fmt:v=>v.toFixed(2),help:()=>'The rest of the weight goes to compute for experiments.'},
+ beta:{label:'How fast ideas get harder to find, β',min:.08,max:.76,step:.01,fmt:v=>v.toFixed(2)},
+ m:{label:'Research gained from better AI',min:1,max:3,step:.1,fmt:v=>v.toFixed(1),help:()=>'Tenfold gains in agents’ research for each tenfold gain in AI.'}};
+const CN=[['Kimi-sized',33],['ByteDance-sized',350],['Top 7 labs pooled',690],['All Chinese compute (upper limit)',2100]],USP=[['Anthropic-sized',1800],['Five US labs pooled',6820]];
+let q={...DEF},month=18,hover=null,cur,base=simulate(DEF);
+const toPos=(s,v)=>s.log?1000*Math.log(v/s.min)/Math.log(s.max/s.min):v;
+const fromPos=(s,p)=>s.log?+(s.min*Math.pow(s.max/s.min,p/1000)).toPrecision(2):+p;
+document.querySelectorAll('[data-s]').forEach(el=>{const k=el.dataset.s,s=S[k],lo=s.log?0:s.min,hi=s.log?1000:s.max,d=(toPos(s,DEF[k])-lo)/(hi-lo);
+  el.innerHTML=`<div class="row"><label for="${k}">${s.label}</label><output id="${k}Out" for="${k}"></output></div><div class="slider"><input type="range" id="${k}" min="${lo}" max="${hi}" step="${s.log?5:s.step}"><i style="left:calc(9px + (100% - 18px)*${d.toFixed(4)})"></i></div>${s.help?`<p class="help" id="${k}Help"></p>`:''}`;
+  $(k).addEventListener('input',e=>{q[k]=fromPos(s,e.target.value);update();});});
+const presets=(id,list,k)=>list.forEach(([n,v])=>{const b=document.createElement('button');b.type='button';b.textContent=n;b.dataset.v=v;b.onclick=()=>{q[k]=v;sync();update();};$(id).append(b);});
+presets('cnPresets',CN,'cn');presets('usPresets',USP,'us');
+for(const k of['lamPath','difPath'])$(k).onchange=e=>{q[k]=e.target.value;update();};
+$('month').oninput=e=>{month=+e.target.value;draw();};
+$('reset').onclick=()=>{q={...DEF};month=18;$('month').value=18;sync();update();};
+$('copy').onclick=async e=>{const b=e.target,was='Copy link to these settings';try{await navigator.clipboard.writeText(location.href);b.textContent='Link copied';}catch{b.textContent='Copy the address bar instead';}setTimeout(()=>b.textContent=was,2000);};
+function sync(){for(const k in S)$(k).value=toPos(S[k],q[k]);$('lamPath').value=q.lamPath;$('difPath').value=q.difPath;}
+function load(){const h=new URLSearchParams(location.hash.slice(1));q={...DEF};for(const[k,v]of h){if(S[k]){const x=parseFloat(v);if(isFinite(x))q[k]=Math.min(S[k].max,Math.max(S[k].min,x));}
+    else if((k==='lamPath'||k==='difPath')&&[...$(k).options].some(o=>o.value===v))q[k]=v;}
+  if(['pace','gu','gc','limit','alpha','beta','m'].some(k=>q[k]!==DEF[k]))$('more').open=true;sync();update();}
+function save(){const h=new URLSearchParams();for(const k in DEF)if(q[k]!==DEF[k])h.set(k,q[k]);const s=h.toString();history.replaceState(null,'',s?'#'+s:location.pathname+location.search);}
+let timer;function update(){cur=simulate(q);for(const k in S){$(k+'Out').textContent=S[k].fmt(q[k]);$(k).setAttribute('aria-valuetext',S[k].fmt(q[k]));if(S[k].help)$(k+'Help').textContent=S[k].help(q);}
+  $('lag').disabled=q.difPath==='none';
+  for(const[id,k]of[['cnPresets','cn'],['usPresets','us']])for(const b of $(id).children)b.setAttribute('aria-pressed',+b.dataset.v===q[k]);
+  clearTimeout(timer);timer=setTimeout(save,250);draw();}
+const plural=(x,w)=>`${x} ${w}${x==='1.0'||x===1?'':'s'}`;
+function draw(){const m=hover??month,l=interp(m/12,cur.T,cur.L),r=l.toFixed(1);
+  $('month').value=month;$('monthOut').textContent=m;
+  $('big').textContent=`After ${plural(m,'month')}, `+(Math.abs(l)<.05?'the two are level.':l>0?`the US leads by ${plural(r,'month')}.`:`China leads by ${plural((-l).toFixed(1),'month')}.`);
+  const i=cur.L.findIndex(x=>x>=7);
+  $('sub').textContent=i<0?'The US does not get back to its 7-month average lead within three years.':`The US gets back to its 7-month average lead after about ${Math.round(cur.T[i]*12)} months.`;
+  capChart(m,l);leadChart(m,l);}
+const NS=(t,a,txt)=>`<${t} ${Object.entries(a).map(([k,v])=>`${k}="${v}"`).join(' ')}>${txt??''}</${t}>`;
+function frame(svg,h,y0,y1,step){const w=svg.clientWidth||600,narrow=w<480,M={l:34,r:narrow?74:118,t:12,b:38},X=m=>M.l+(w-M.l-M.r)*m/18,Y=v=>M.t+(h-M.t-M.b)*(1-(v-y0)/(y1-y0));let s='';
+  svg.setAttribute('viewBox',`0 0 ${w} ${h}`);svg.style.height=h+'px';
+  for(let v=y0;v<=y1+1e-9;v+=step)s+=NS('line',{x1:M.l,x2:w-M.r,y1:Y(v),y2:Y(v),stroke:v===0?'#8a8f95':'#e6e8eb'})+NS('text',{x:M.l-8,y:Y(v)+4,'text-anchor':'end',class:'tick'},v<0?'−'+-v:v);
+  for(let m=0;m<=18;m+=3)s+=NS('text',{x:X(m),y:h-M.b+18,'text-anchor':'middle',class:'tick'},m);
+  s+=NS('text',{x:(M.l+w-M.r)/2,y:h-3,'text-anchor':'middle',class:'tick'},'Months after the pause ends');
+  svg._X=X;svg._w=w;return{X,Y,s,w,M,narrow};}
+const path=(T,V,X,Y)=>{let d='',last=-9;for(let i=0;i<T.length&&T[i]<=1.5+1e-9;i++){const x=X(T[i]*12);if(x-last<1&&i)continue;last=x;d+=(d?'L':'M')+x.toFixed(1)+' '+Y(V[i]).toFixed(1);}
+  return d+'L'+X(18).toFixed(1)+' '+Y(interp(1.5,T,V)).toFixed(1);};
+const line=(d,c,w=2.5,x={})=>NS('path',{d,fill:'none',stroke:c,'stroke-width':w,'stroke-linejoin':'round','stroke-linecap':'round',...x});
+const dot=(x,y,c)=>NS('circle',{cx:x,cy:y,r:5,fill:c,stroke:'#fff','stroke-width':2});
+function ends(list,x,gap=17){list.sort((a,b)=>a.y-b.y);for(let i=1;i<list.length;i++)list[i].y=Math.max(list[i].y,list[i-1].y+gap);return list.map(e=>NS('text',{x:x+9,y:e.y+4},e.t)).join('');}
+function capChart(m,l){const svg=$('capChart'),top=Math.max(8,Math.ceil(Math.max(interp(1.5,cur.T,cur.U),interp(1.5,cur.T,cur.C)))),{X,Y,s,w,M}=frame(svg,262,0,top,top>12?4:2);
+  const us=interp(m/12,cur.T,cur.U),cn=interp(m/12,cur.T,cur.C),y=l>=0?cn:us,x1=X(m-Math.abs(l)),x2=X(m);let o=s+line(path(cur.T,cur.U,X,Y),'#2f7fd6')+line(path(cur.T,cur.C,X,Y),'#dd6417');
+  if(Math.abs(l)>=.05){o+=NS('line',{x1,x2,y1:Y(y),y2:Y(y),stroke:'#1a1a1a','stroke-width':1.6,'stroke-dasharray':'5 4'})+dot(x1,Y(y),'#1a1a1a')+dot(x2,Y(y),'#1a1a1a');
+    const n=Math.abs(l).toFixed(1)+' months',full=(l>0?'US lead: ':'China’s lead: ')+n,room=x2-x1-14,t=room>full.length*7.2?full:room>n.length*7.2?n:'';   // no label when the lead is too short to hold one
+    if(t)o+=NS('text',{x:x2-9,y:Y(y)-9,'text-anchor':'end',class:'halo','font-weight':600},t);}
+  o+=ends([{y:Y(interp(1.5,cur.T,cur.U)),t:'US'},{y:Y(interp(1.5,cur.T,cur.C)),t:'China'}],X(18));svg.innerHTML=o;}
+function leadChart(m,l){const svg=$('leadChart'),changed=Object.keys(DEF).some(k=>q[k]!==DEF[k]);let hi=8,lo=0;for(let i=0;i<cur.T.length&&cur.T[i]<=1.5;i++){hi=Math.max(hi,cur.L[i]);lo=Math.min(lo,cur.L[i]);}
+  lo=lo<-.05?-2*Math.ceil(-lo/2):0;hi=2*Math.ceil(hi/2);const{X,Y,s,narrow}=frame(svg,196,lo,hi,hi-lo>14?4:2);
+  let o=s+NS('line',{x1:X(0),x2:X(18),y1:Y(7),y2:Y(7),stroke:'#6b6f74','stroke-width':1.3,'stroke-dasharray':'5 4'})+NS('text',{x:X(0)+6,y:Y(7)-6,class:'tick halo'},'Average since 2023');
+  const E=[];if(changed){o+=line(path(base.T,base.L,X,Y),'#a9aeb4',2);E.push({y:Y(interp(1.5,base.T,base.L)),t:'Default'});}
+  o+=line(path(cur.T,cur.L,X,Y),'#1a1a1a')+dot(X(m),Y(l),'#1a1a1a');E.push({y:Y(interp(1.5,cur.T,cur.L)),t:changed?(narrow?'Yours':'Your settings'):'US lead'});svg.innerHTML=o+ends(E,X(18));}
+for(const id of['capChart','leadChart']){const g=$(id),at=e=>{const r=g.getBoundingClientRect(),x=e.clientX-r.left,a=g._X(0),b=g._X(18);return Math.min(18,Math.max(1,Math.round(18*(x-a)/(b-a))));};
+  g.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){const m=at(e);if(m!==hover){hover=m;draw();}}});
+  g.addEventListener('pointerleave',()=>{if(hover!==null){hover=null;draw();}});
+  g.addEventListener('click',e=>{month=at(e);draw();});}
+addEventListener('hashchange',load);addEventListener('resize',()=>draw());load();
+}
+</script>
+</body>
+</html>
