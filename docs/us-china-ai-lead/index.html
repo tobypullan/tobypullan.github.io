@@ -16,9 +16,8 @@ a{color:var(--us-ink)}
 h2{font:600 1.05rem/1.35 var(--sans);margin:0}
 .answer{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--rule);padding:20px 0 14px}
 .answer .big{font:400 clamp(1.45rem,3.6vw,2.3rem)/1.2 var(--serif);margin:0;font-variant-numeric:tabular-nums}
-.answer .sub{margin:4px 0 0;color:var(--soft)}
 main{display:grid;grid-template-columns:350px minmax(0,1fr);gap:40px;padding-top:24px;padding-bottom:32px;align-items:start}
-.charts{position:sticky;top:122px}
+.charts{position:sticky;top:96px}
 .charts section+section{margin-top:14px}
 .charts p{margin:2px 0 4px;color:var(--soft);font-size:.9rem}
 svg{display:block;width:100%;touch-action:pan-y;font:13px var(--sans)}
@@ -61,11 +60,11 @@ summary{cursor:pointer;font-weight:600;margin-bottom:14px}
 .notes details{margin:6px 0 20px}
 .eq{background:var(--panel);padding:12px 16px;margin:0 0 14px;overflow-x:auto;font-family:var(--serif);line-height:1.9}
 .eq div{white-space:nowrap}
-@media(max-width:860px){.wrap{padding:0 16px}main{display:flex;flex-direction:column;gap:28px;align-items:stretch}.charts{position:static;order:-1}.answer .sub{font-size:.9rem}.controls{width:100%}}
+@media(max-width:860px){.wrap{padding:0 16px}main{display:flex;flex-direction:column;gap:28px;align-items:stretch}.charts{position:static;order:-1}.controls{width:100%}}
 </style>
 </head>
 <body>
-<div class="answer"><div class="wrap" role="status" aria-live="polite"><h1 class="big" id="big"></h1><p class="sub" id="sub"></p></div></div>
+<div class="answer"><div class="wrap" role="status" aria-live="polite"><h1 class="big" id="big"></h1></div></div>
 <div class="wrap"><main>
 <form class="controls" id="controls" onsubmit="return false">
 <div class="actions"><button type="button" id="reset">Reset to defaults</button><button type="button" id="copy">Copy link to these settings</button></div>
@@ -189,8 +188,6 @@ const plural=(x,w)=>`${x} ${w}${x==='1.0'||x===1?'':'s'}`;
 function draw(){const m=hover??month,l=interp(m/12,cur.T,cur.L),r=l.toFixed(1);
   $('month').value=month;$('monthOut').textContent=m;
   $('big').textContent=`After ${plural(m,'month')}, `+(Math.abs(l)<.05?'the two are level.':l>0?`the US leads by ${plural(r,'month')}.`:`China leads by ${plural((-l).toFixed(1),'month')}.`);
-  const i=cur.L.findIndex(x=>x>=7);
-  $('sub').textContent=i<0?'The US does not get back to its 7-month average lead within three years.':`The US gets back to its 7-month average lead after about ${Math.round(cur.T[i]*12)} months.`;
   capChart(m,l);leadChart(m,l);}
 const NS=(t,a,txt)=>`<${t} ${Object.entries(a).map(([k,v])=>`${k}="${v}"`).join(' ')}>${txt??''}</${t}>`;
 function frame(svg,h,y0,y1,step){const w=svg.clientWidth||600,narrow=w<480,M={l:34,r:narrow?74:118,t:12,b:38},X=m=>M.l+(w-M.l-M.r)*m/END,Y=v=>M.t+(h-M.t-M.b)*(1-(v-y0)/(y1-y0));let s='';
