@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:,">
-<title>Does the US regain its AI lead after a pause?</title>
+<title>us-china race</title>
 <meta name="description" content="An interactive model of whether the US regains its AI lead over China after a pause. Change the assumptions and see what happens.">
 <style>
 :root{--ink:#1a1a1a;--soft:#5c5f63;--rule:#d5d8dc;--panel:#f4f6f8;--us:#2f7fd6;--us-ink:#1c5fa8;--cn:#dd6417;--cn-ink:#a8470b;
@@ -13,11 +13,8 @@
 body{margin:0;background:#fff;color:var(--ink);font:16px/1.5 var(--sans)}
 .wrap{max-width:1140px;margin:0 auto;padding:0 24px}
 a{color:var(--us-ink)}
-h1{font:600 1.25rem/1.3 var(--sans);margin:0 0 6px}
 h2{font:600 1.05rem/1.35 var(--sans);margin:0}
-header.top{padding:32px 0 8px}
-header.top p{margin:0;max-width:68ch;color:var(--soft)}
-.answer{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--rule);padding:14px 0 12px}
+.answer{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--rule);padding:20px 0 14px}
 .answer .big{font:400 clamp(1.45rem,3.6vw,2.3rem)/1.2 var(--serif);margin:0;font-variant-numeric:tabular-nums}
 .answer .sub{margin:4px 0 0;color:var(--soft)}
 main{display:grid;grid-template-columns:350px minmax(0,1fr);gap:40px;padding-top:24px;padding-bottom:32px;align-items:start}
@@ -64,15 +61,11 @@ summary{cursor:pointer;font-weight:600;margin-bottom:14px}
 .notes details{margin:6px 0 20px}
 .eq{background:var(--panel);padding:12px 16px;margin:0 0 14px;overflow-x:auto;font-family:var(--serif);line-height:1.9}
 .eq div{white-space:nowrap}
-@media(max-width:860px){.wrap{padding:0 16px}main{display:flex;flex-direction:column;gap:28px;align-items:stretch}.charts{position:static;order:-1}.answer .sub{font-size:.9rem}header.top{padding-top:22px}.controls{width:100%}}
+@media(max-width:860px){.wrap{padding:0 16px}main{display:flex;flex-direction:column;gap:28px;align-items:stretch}.charts{position:static;order:-1}.answer .sub{font-size:.9rem}.controls{width:100%}}
 </style>
 </head>
 <body>
-<header class="top"><div class="wrap">
-<h1>Does the US regain its AI lead after a pause?</h1>
-<p>Suppose the US pauses AI development until the best US and Chinese models are level, at the point where AI can do AI research itself. Then the pause ends. Change the assumptions to see how far ahead the US gets.</p>
-</div></header>
-<div class="answer"><div class="wrap" role="status" aria-live="polite"><p class="big" id="big"></p><p class="sub" id="sub"></p></div></div>
+<div class="answer"><div class="wrap" role="status" aria-live="polite"><h1 class="big" id="big"></h1><p class="sub" id="sub"></p></div></div>
 <div class="wrap"><main>
 <form class="controls" id="controls" onsubmit="return false">
 <div class="actions"><button type="button" id="reset">Reset to defaults</button><button type="button" id="copy">Copy link to these settings</button></div>
@@ -91,9 +84,9 @@ summary{cursor:pointer;font-weight:600;margin-bottom:14px}
 <details id="more"><summary>More settings</summary><div data-s="pace" class="ctl"></div><div data-s="gu" class="ctl"></div><div data-s="gc" class="ctl"></div><div data-s="limit" class="ctl"></div><div data-s="alpha" class="ctl"></div><div data-s="beta" class="ctl"></div><div data-s="m" class="ctl"></div></details>
 </form>
 <div class="charts">
-<section><h2>Improvement in AI since the pause ended</h2><p>Each step up is a tenfold gain in effective compute. The dashed line is the lead: how much earlier one side was at the other’s level.</p><svg id="capChart" role="img" aria-label="Line chart of AI improvement in the US and China over 18 months"></svg></section>
-<section><h2>US lead, in months</h2><svg id="leadChart" role="img" aria-label="Line chart of the US lead over 18 months"></svg></section>
-<div class="monthrow"><label for="month">Measure the lead at month</label><input type="range" id="month" min="1" max="18" step="1" value="18"><output id="monthOut" for="month">18</output></div>
+<section><h2>Improvement in AI since the pause ended</h2><p>Each step up is a tenfold gain in effective compute. The dashed line is the lead: how much earlier one side was at the other’s level.</p><svg id="capChart" role="img" aria-label="Line chart of AI improvement in the US and China over 12 months"></svg></section>
+<section><h2>US lead, in months</h2><svg id="leadChart" role="img" aria-label="Line chart of the US lead over 12 months"></svg></section>
+<div class="monthrow"><label for="month">Measure the lead at month</label><input type="range" id="month" min="1" max="12" step="1" value="12"><output id="monthOut" for="month">12</output></div>
 </div>
 </main>
 <div class="notes"><div>
@@ -170,7 +163,8 @@ const S={
  beta:{label:'How fast ideas get harder to find, β',min:.08,max:.76,step:.01,fmt:v=>v.toFixed(2)},
  m:{label:'Research gained from better AI',min:1,max:3,step:.1,fmt:v=>v.toFixed(1),help:()=>'Tenfold gains in agents’ research for each tenfold gain in AI.'}};
 const CN=[['Kimi-sized',33],['ByteDance-sized',350],['Top 7 labs pooled',690],['All Chinese compute (upper limit)',2100]],USP=[['Anthropic-sized',1800],['Five US labs pooled',6820]];
-let q={...DEF},month=18,hover=null,cur,base=simulate(DEF);
+const END=12;   // months shown
+let q={...DEF},month=END,hover=null,cur,base=simulate(DEF);
 const toPos=(s,v)=>s.log?1000*Math.log(v/s.min)/Math.log(s.max/s.min):v;
 const fromPos=(s,p)=>s.log?+(s.min*Math.pow(s.max/s.min,p/1000)).toPrecision(2):+p;
 document.querySelectorAll('[data-s]').forEach(el=>{const k=el.dataset.s,s=S[k],lo=s.log?0:s.min,hi=s.log?1000:s.max,d=(toPos(s,DEF[k])-lo)/(hi-lo);
@@ -180,7 +174,7 @@ const presets=(id,list,k)=>list.forEach(([n,v])=>{const b=document.createElement
 presets('cnPresets',CN,'cn');presets('usPresets',USP,'us');
 for(const k of['lamPath','difPath'])$(k).onchange=e=>{q[k]=e.target.value;update();};
 $('month').oninput=e=>{month=+e.target.value;draw();};
-$('reset').onclick=()=>{q={...DEF};month=18;$('month').value=18;sync();update();};
+$('reset').onclick=()=>{q={...DEF};month=END;$('month').value=END;sync();update();};
 $('copy').onclick=async e=>{const b=e.target,was='Copy link to these settings';try{await navigator.clipboard.writeText(location.href);b.textContent='Link copied';}catch{b.textContent='Copy the address bar instead';}setTimeout(()=>b.textContent=was,2000);};
 function sync(){for(const k in S)$(k).value=toPos(S[k],q[k]);$('lamPath').value=q.lamPath;$('difPath').value=q.difPath;}
 function load(){const h=new URLSearchParams(location.hash.slice(1));q={...DEF};for(const[k,v]of h){if(S[k]){const x=parseFloat(v);if(isFinite(x))q[k]=Math.min(S[k].max,Math.max(S[k].min,x));}
@@ -199,29 +193,29 @@ function draw(){const m=hover??month,l=interp(m/12,cur.T,cur.L),r=l.toFixed(1);
   $('sub').textContent=i<0?'The US does not get back to its 7-month average lead within three years.':`The US gets back to its 7-month average lead after about ${Math.round(cur.T[i]*12)} months.`;
   capChart(m,l);leadChart(m,l);}
 const NS=(t,a,txt)=>`<${t} ${Object.entries(a).map(([k,v])=>`${k}="${v}"`).join(' ')}>${txt??''}</${t}>`;
-function frame(svg,h,y0,y1,step){const w=svg.clientWidth||600,narrow=w<480,M={l:34,r:narrow?74:118,t:12,b:38},X=m=>M.l+(w-M.l-M.r)*m/18,Y=v=>M.t+(h-M.t-M.b)*(1-(v-y0)/(y1-y0));let s='';
+function frame(svg,h,y0,y1,step){const w=svg.clientWidth||600,narrow=w<480,M={l:34,r:narrow?74:118,t:12,b:38},X=m=>M.l+(w-M.l-M.r)*m/END,Y=v=>M.t+(h-M.t-M.b)*(1-(v-y0)/(y1-y0));let s='';
   svg.setAttribute('viewBox',`0 0 ${w} ${h}`);svg.style.height=h+'px';
   for(let v=y0;v<=y1+1e-9;v+=step)s+=NS('line',{x1:M.l,x2:w-M.r,y1:Y(v),y2:Y(v),stroke:v===0?'#8a8f95':'#e6e8eb'})+NS('text',{x:M.l-8,y:Y(v)+4,'text-anchor':'end',class:'tick'},v<0?'−'+-v:v);
-  for(let m=0;m<=18;m+=3)s+=NS('text',{x:X(m),y:h-M.b+18,'text-anchor':'middle',class:'tick'},m);
+  for(let m=0;m<=END;m+=3)s+=NS('text',{x:X(m),y:h-M.b+18,'text-anchor':'middle',class:'tick'},m);
   s+=NS('text',{x:(M.l+w-M.r)/2,y:h-3,'text-anchor':'middle',class:'tick'},'Months after the pause ends');
   svg._X=X;svg._w=w;return{X,Y,s,w,M,narrow};}
-const path=(T,V,X,Y)=>{let d='',last=-9;for(let i=0;i<T.length&&T[i]<=1.5+1e-9;i++){const x=X(T[i]*12);if(x-last<1&&i)continue;last=x;d+=(d?'L':'M')+x.toFixed(1)+' '+Y(V[i]).toFixed(1);}
-  return d+'L'+X(18).toFixed(1)+' '+Y(interp(1.5,T,V)).toFixed(1);};
+const path=(T,V,X,Y)=>{let d='',last=-9;for(let i=0;i<T.length&&T[i]<=END/12+1e-9;i++){const x=X(T[i]*12);if(x-last<1&&i)continue;last=x;d+=(d?'L':'M')+x.toFixed(1)+' '+Y(V[i]).toFixed(1);}
+  return d+'L'+X(END).toFixed(1)+' '+Y(interp(END/12,T,V)).toFixed(1);};
 const line=(d,c,w=2.5,x={})=>NS('path',{d,fill:'none',stroke:c,'stroke-width':w,'stroke-linejoin':'round','stroke-linecap':'round',...x});
 const dot=(x,y,c)=>NS('circle',{cx:x,cy:y,r:5,fill:c,stroke:'#fff','stroke-width':2});
 function ends(list,x,gap=17){list.sort((a,b)=>a.y-b.y);for(let i=1;i<list.length;i++)list[i].y=Math.max(list[i].y,list[i-1].y+gap);return list.map(e=>NS('text',{x:x+9,y:e.y+4},e.t)).join('');}
-function capChart(m,l){const svg=$('capChart'),top=Math.max(8,Math.ceil(Math.max(interp(1.5,cur.T,cur.U),interp(1.5,cur.T,cur.C)))),{X,Y,s,w,M}=frame(svg,262,0,top,top>12?4:2);
+function capChart(m,l){const svg=$('capChart'),top=Math.max(8,Math.ceil(Math.max(interp(END/12,cur.T,cur.U),interp(END/12,cur.T,cur.C)))),{X,Y,s,w,M}=frame(svg,262,0,top,top>12?4:2);
   const us=interp(m/12,cur.T,cur.U),cn=interp(m/12,cur.T,cur.C),y=l>=0?cn:us,x1=X(m-Math.abs(l)),x2=X(m);let o=s+line(path(cur.T,cur.U,X,Y),'#2f7fd6')+line(path(cur.T,cur.C,X,Y),'#dd6417');
   if(Math.abs(l)>=.05){o+=NS('line',{x1,x2,y1:Y(y),y2:Y(y),stroke:'#1a1a1a','stroke-width':1.6,'stroke-dasharray':'5 4'})+dot(x1,Y(y),'#1a1a1a')+dot(x2,Y(y),'#1a1a1a');
     const n=Math.abs(l).toFixed(1)+' months',full=(l>0?'US lead: ':'China’s lead: ')+n,room=x2-x1-14,t=room>full.length*7.2?full:room>n.length*7.2?n:'';   // no label when the lead is too short to hold one
     if(t)o+=NS('text',{x:x2-9,y:Y(y)-9,'text-anchor':'end',class:'halo','font-weight':600},t);}
-  o+=ends([{y:Y(interp(1.5,cur.T,cur.U)),t:'US'},{y:Y(interp(1.5,cur.T,cur.C)),t:'China'}],X(18));svg.innerHTML=o;}
-function leadChart(m,l){const svg=$('leadChart'),changed=Object.keys(DEF).some(k=>q[k]!==DEF[k]);let hi=8,lo=0;for(let i=0;i<cur.T.length&&cur.T[i]<=1.5;i++){hi=Math.max(hi,cur.L[i]);lo=Math.min(lo,cur.L[i]);}
+  o+=ends([{y:Y(interp(END/12,cur.T,cur.U)),t:'US'},{y:Y(interp(END/12,cur.T,cur.C)),t:'China'}],X(END));svg.innerHTML=o;}
+function leadChart(m,l){const svg=$('leadChart'),changed=Object.keys(DEF).some(k=>q[k]!==DEF[k]);let hi=8,lo=0;for(let i=0;i<cur.T.length&&cur.T[i]<=END/12;i++){hi=Math.max(hi,cur.L[i]);lo=Math.min(lo,cur.L[i]);}
   lo=lo<-.05?-2*Math.ceil(-lo/2):0;hi=2*Math.ceil(hi/2);const{X,Y,s,narrow}=frame(svg,196,lo,hi,hi-lo>14?4:2);
-  let o=s+NS('line',{x1:X(0),x2:X(18),y1:Y(7),y2:Y(7),stroke:'#6b6f74','stroke-width':1.3,'stroke-dasharray':'5 4'})+NS('text',{x:X(0)+6,y:Y(7)-6,class:'tick halo'},'Average since 2023');
-  const E=[];if(changed){o+=line(path(base.T,base.L,X,Y),'#a9aeb4',2);E.push({y:Y(interp(1.5,base.T,base.L)),t:'Default'});}
-  o+=line(path(cur.T,cur.L,X,Y),'#1a1a1a')+dot(X(m),Y(l),'#1a1a1a');E.push({y:Y(interp(1.5,cur.T,cur.L)),t:changed?(narrow?'Yours':'Your settings'):'US lead'});svg.innerHTML=o+ends(E,X(18));}
-for(const id of['capChart','leadChart']){const g=$(id),at=e=>{const r=g.getBoundingClientRect(),x=e.clientX-r.left,a=g._X(0),b=g._X(18);return Math.min(18,Math.max(1,Math.round(18*(x-a)/(b-a))));};
+  let o=s+NS('line',{x1:X(0),x2:X(END),y1:Y(7),y2:Y(7),stroke:'#6b6f74','stroke-width':1.3,'stroke-dasharray':'5 4'})+NS('text',{x:X(0)+6,y:Y(7)-6,class:'tick halo'},'Average since 2023');
+  const E=[];if(changed){o+=line(path(base.T,base.L,X,Y),'#a9aeb4',2);E.push({y:Y(interp(END/12,base.T,base.L)),t:'Default'});}
+  o+=line(path(cur.T,cur.L,X,Y),'#1a1a1a')+dot(X(m),Y(l),'#1a1a1a');E.push({y:Y(interp(END/12,cur.T,cur.L)),t:changed?(narrow?'Yours':'Your settings'):'US lead'});svg.innerHTML=o+ends(E,X(END));}
+for(const id of['capChart','leadChart']){const g=$(id),at=e=>{const r=g.getBoundingClientRect(),x=e.clientX-r.left,a=g._X(0),b=g._X(END);return Math.min(END,Math.max(1,Math.round(END*(x-a)/(b-a))));};
   g.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){const m=at(e);if(m!==hover){hover=m;draw();}}});
   g.addEventListener('pointerleave',()=>{if(hover!==null){hover=null;draw();}});
   g.addEventListener('click',e=>{month=at(e);draw();});}
