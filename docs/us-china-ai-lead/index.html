@@ -53,14 +53,19 @@ button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#f
 details{border-top:1px solid var(--rule);padding-top:14px}
 summary{cursor:pointer;font-weight:600;margin-bottom:14px}
 .notes{border-top:1px solid var(--rule);padding:28px 0 56px}
-.notes>div{max-width:72ch}
+.notes .text{max-width:72ch}
+.models{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-bottom:32px}
+.models figure{margin:0}
+.models svg{max-width:520px;margin:10px 0}
+.models figcaption{color:var(--soft);font-size:.9rem;max-width:56ch}
+#difHelp{min-height:5.7em}
 .notes h2{margin:0 0 6px}
 .notes p,.notes ul{margin:0 0 14px}
 .notes li{margin-bottom:4px}
 .notes details{margin:6px 0 20px}
 .eq{background:var(--panel);padding:12px 16px;margin:0 0 14px;overflow-x:auto;font-family:var(--serif);line-height:1.9}
 .eq div{white-space:nowrap}
-@media(max-width:860px){.wrap{padding:0 16px}main{display:flex;flex-direction:column;gap:28px;align-items:stretch}.charts{position:static;order:-1}.controls{width:100%}}
+@media(max-width:860px){.wrap{padding:0 16px}.models{grid-template-columns:1fr;gap:32px}main{display:flex;flex-direction:column;gap:28px;align-items:stretch}.charts{position:static;order:-1}.controls{width:100%}}
 </style>
 </head>
 <body>
@@ -77,8 +82,8 @@ summary{cursor:pointer;font-weight:600;margin-bottom:14px}
 <div class="ctl"><label for="lamPath">As a lab runs more agents, this factor</label><select id="lamPath"><option value="constant">stays the same (default)</option><option value="improves">improves</option><option value="declines">declines</option><option value="wall">hits a wall</option></select><p class="help">It has only been measured for teams of up to 100 agents.</p></div>
 </fieldset>
 <fieldset><legend>Diffusion</legend>
-<div class="ctl" data-s="lag"></div>
-<div class="ctl"><label for="difPath">After the pause, diffusion</label><select id="difPath"><option value="constant">stays at this rate (default)</option><option value="security">halves every year (tighter security)</option><option value="faster">speeds up as China’s AI improves</option><option value="none">stops completely</option></select></div>
+<div class="ctl" data-s="dif"></div>
+<div class="ctl"><label for="difPath">After the pause, diffusion</label><select id="difPath"><option value="constant">stays at this rate (default)</option><option value="security">halves every year (tighter security)</option><option value="faster">speeds up as China’s AI improves</option></select></div>
 </fieldset>
 <details id="more"><summary>More settings</summary><div data-s="pace" class="ctl"></div><div data-s="gu" class="ctl"></div><div data-s="gc" class="ctl"></div><div data-s="limit" class="ctl"></div><div data-s="alpha" class="ctl"></div><div data-s="beta" class="ctl"></div><div data-s="m" class="ctl"></div></details>
 </form>
@@ -88,11 +93,12 @@ summary{cursor:pointer;font-weight:600;margin-bottom:14px}
 <div class="monthrow"><label for="month">Measure the lead at month</label><input type="range" id="month" min="1" max="12" step="1" value="12"><output id="monthOut" for="month">12</output></div>
 </div>
 </main>
-<div class="notes"><div>
-<h2>How to read this</h2>
-<p>This is a simple model, not a forecast. Many of the settings are judgements, and the answer changes a lot when they do. The small mark under each slider shows its default.</p>
-<p>The model runs the same loop for each country. Better AI does more research, research improves AI software, and better software makes better AI. Each new idea is harder to find than the last, and progress slows towards a limit on how good software can get. The country that is behind also learns from the leader.</p>
-<p>It leaves out theft of model weights, human researchers and any change in who can buy chips.</p>
+<div class="notes">
+<div class="models">
+<figure><h2>Forethought’s model</h2><svg id="modelBase" viewBox="0 0 450 312" role="img" aria-label="Compute for AI development and AI software produce better AI. Compute for experiments and cognitive labour improve AI software. Better AI feeds back into cognitive labour. Both kinds of compute are held constant."></svg><figcaption>One project uses AI to improve its own software. Redrawn from <a href="https://www.forethought.org/research/how-quick-and-big-would-a-software-intelligence-explosion-be">Davidson and Houlden</a>.</figcaption></figure>
+<figure><h2>This model</h2><svg id="modelExt" viewBox="0 0 450 312" role="img" aria-label="The same diagram with two additions: diffusion from the rival country improves AI software, and both kinds of compute grow each year."></svg><figcaption>The same loop runs once for the US and once for China. The additions are in amber: diffusion, which lets whoever is behind learn from the leader, and compute that grows each year.</figcaption></figure>
+</div>
+<div class="text">
 <details><summary>Equations</summary>
 <div class="eq">
 <div><i>C</i> = <i>S</i> + <i>T</i></div>
@@ -101,7 +107,7 @@ summary{cursor:pointer;font-weight:600;margin-bottom:14px}
 <div><i>X</i> = <i>L</i><sup>α</sup> <i>E</i><sup>1−α</sup>, &nbsp; <i>L</i> = <i>A</i> × 10<sup><i>mC</i></sup></div>
 <div><i>A</i>, <i>E</i> and 10<sup><i>T</i></sup> all grow with compute</div>
 </div>
-<p><i>C</i> is how good the AI is, <i>S</i> is AI software and <i>T</i> is compute for AI development, all counted in tenfold gains. <i>L</i> is research done by AI agents, <i>A</i> is the number of agents and <i>E</i> is compute for experiments. <i>δ</i> is 12 divided by the diffusion lag in months. Both countries start with <i>C</i> = 0, so the one with less compute starts with better software.</p>
+<p><i>C</i> is how good the AI is, <i>S</i> is AI software and <i>T</i> is compute for AI development, all counted in tenfold gains. <i>L</i> is research done by AI agents, <i>A</i> is the number of agents and <i>E</i> is compute for experiments. <i>δ</i> is 12 times the share of the gap closed each month. Both countries start with <i>C</i> = 0, so the one with less compute starts with better software.</p>
 <p>If the parallel scaling factor changes with size, <i>X</i><sup>λ</sup> becomes 10 to the power of the sum of λ over each tenfold increase in research effort.</p>
 </details>
 <h2>Sources</h2>
@@ -110,17 +116,19 @@ summary{cursor:pointer;font-weight:600;margin-bottom:14px}
 <li>Compute and its growth: <a href="https://techstatecraft.org/compute">Center for Technology &amp; Statecraft</a>, median estimates for the end of 2026, in Nvidia B300 equivalents.</li>
 <li>Parallel scaling factor: <a href="https://www.anthropic.com/institute/scaling-agents">Anthropic</a>, one of 14 results.</li>
 <li>Average US lead of 7 months since 2023: <a href="https://epoch.ai/data-insights/us-vs-china-eci">Epoch AI</a>.</li>
-<li>The 10-month diffusion lag is a judgement.</li>
+<li>Closing 10% of the gap each month through diffusion is a judgement.</li>
 </ul>
 </div></div>
 </div>
 <script>
 /* ---------- model ---------- */
 const N_US=43000, REF=1800, LN10=Math.LN10, log10=Math.log10;
-const DEF={cn:350,us:1800,lam:.61,lamPath:'constant',lag:10,difPath:'constant',pace:4,limit:11,alpha:.5,beta:.25,m:2,gu:2.8,gc:2.5};
+const DEF={cn:350,us:1800,lam:.61,lamPath:'constant',dif:10,difPath:'constant',pace:4,limit:11,alpha:.5,beta:.25,m:2,gu:2.8,gc:2.5};
 function lamAt(u,q){const x=Math.max(0,u-2),l=q.lam;let v=l;
   if(q.lamPath==='improves')v=l+.1*x;else if(q.lamPath==='declines')v=l-.15*x;else if(q.lamPath==='wall')v=l/(1+Math.pow(10,1.5*(u-4)));
   return Math.min(1,Math.max(0,v));}
+// share of the gap that the side behind closes each month, t years after the pause, with its own AI at level c
+function diffusion(q,t,c){return q.dif/100*(q.difPath==='security'?Math.pow(.5,t):q.difPath==='faster'?Math.pow(10,.1*c):1);}
 function simulate(q,years=3){
   const H=.002,NG=30000,G=new Float64Array(NG+1);let p=lamAt(0,q);            // running total of lambda over log10 research effort
   for(let i=1;i<=NG;i++){const v=lamAt(i*H,q);G[i]=G[i-1]+(p+v)/2*H;p=v;}
@@ -128,7 +136,7 @@ function simulate(q,years=3){
   const g0=g(log10(N_US)),k=q.m*q.beta*q.limit,gu=log10(q.gu),gc=log10(q.gc);
   const own=(chips,gr,t,c)=>{const s=c-gr*t+log10(REF/chips);if(s>=q.limit)return 0;
     return q.pace*Math.pow(10,g(log10(N_US*chips/REF)+gr*t+q.alpha*q.m*c)-g0+k*Math.log(1-s/q.limit));};
-  const dif=(t,c)=>q.difPath==='none'?0:12/q.lag*(q.difPath==='security'?Math.pow(.5,t):q.difPath==='faster'?Math.pow(10,.1*c):1);
+  const dif=(t,c)=>12*diffusion(q,t,c);
   const f=(t,u,c)=>[gu+own(q.us,gu,t,u)+dif(t,u)*Math.max(0,c-u),gc+own(q.cn,gc,t,c)+dif(t,c)*Math.max(0,u-c)];
   const T=[0],U=[0],C=[0];let t=0,u=0,c=0,h=1e-4,n=0;                          // Bogacki-Shampine 3(2) with adaptive steps
   let a=f(t,u,c);
@@ -153,7 +161,7 @@ const S={
  cn:{label:'Chinese project',min:20,max:3000,log:1,fmt:chips,help:q=>q.us>=q.cn?`The US starts with ${times(q.us/q.cn)} as much compute.`:`China starts with ${times(q.cn/q.us)} as much compute as the US.`},
  us:{label:'US project',min:300,max:8000,log:1,fmt:chips,help:()=>'Chips are counted as Nvidia B300 equivalents.'},
  lam:{label:'Parallel scaling factor, λ',min:.1,max:1,step:.01,fmt:v=>v.toFixed(2),help:q=>`How well research speeds up when a lab does more of it at once. Here, doubling agents and experiments makes research ${Math.pow(2,q.lam).toFixed(1)} times as fast.`},
- lag:{label:'Diffusion lag',min:3,max:30,step:.5,fmt:v=>v+' months',help:q=>`How far behind China would settle if it only copied the US. Here, China closes ${(100/q.lag).toFixed(0)}% of the gap each month.`},
+ dif:{label:'Gap closed each month',min:0,max:30,step:1,fmt:v=>+v.toFixed(1)+'%',help:()=>''},
  pace:{label:'Starting pace of US software progress',min:1,max:16,log:1,fmt:v=>v+' a year',help:()=>'In tenfold gains a year, for a lab with 1.8 million chips.'},
  gu:{label:'US compute growth',min:1,max:4,step:.1,fmt:v=>v.toFixed(1)+'x a year'},
  gc:{label:'Chinese compute growth',min:1,max:4,step:.1,fmt:v=>v.toFixed(1)+'x a year'},
@@ -176,18 +184,20 @@ $('month').oninput=e=>{month=+e.target.value;draw();};
 $('reset').onclick=()=>{q={...DEF};month=END;$('month').value=END;sync();update();};
 $('copy').onclick=async e=>{const b=e.target,was='Copy link to these settings';try{await navigator.clipboard.writeText(location.href);b.textContent='Link copied';}catch{b.textContent='Copy the address bar instead';}setTimeout(()=>b.textContent=was,2000);};
 function sync(){for(const k in S)$(k).value=toPos(S[k],q[k]);$('lamPath').value=q.lamPath;$('difPath').value=q.difPath;}
-function load(){const h=new URLSearchParams(location.hash.slice(1));q={...DEF};for(const[k,v]of h){if(S[k]){const x=parseFloat(v);if(isFinite(x))q[k]=Math.min(S[k].max,Math.max(S[k].min,x));}
+function load(){const h=new URLSearchParams(location.hash.slice(1));q={...DEF};for(const[k,v]of h){if(k==='lag'&&parseFloat(v)>0)q.dif=Math.min(30,100/parseFloat(v));if(k==='difPath'&&v==='none')q.dif=0;   // links made before diffusion was a monthly share
+    if(S[k]){const x=parseFloat(v);if(isFinite(x))q[k]=Math.min(S[k].max,Math.max(S[k].min,x));}
     else if((k==='lamPath'||k==='difPath')&&[...$(k).options].some(o=>o.value===v))q[k]=v;}
   if(['pace','gu','gc','limit','alpha','beta','m'].some(k=>q[k]!==DEF[k]))$('more').open=true;sync();update();}
 function save(){const h=new URLSearchParams();for(const k in DEF)if(q[k]!==DEF[k])h.set(k,q[k]);const s=h.toString();history.replaceState(null,'',s?'#'+s:location.pathname+location.search);}
 let timer;function update(){cur=simulate(q);for(const k in S){$(k+'Out').textContent=S[k].fmt(q[k]);$(k).setAttribute('aria-valuetext',S[k].fmt(q[k]));if(S[k].help)$(k+'Help').textContent=S[k].help(q);}
-  $('lag').disabled=q.difPath==='none';
   for(const[id,k]of[['cnPresets','cn'],['usPresets','us']])for(const b of $(id).children)b.setAttribute('aria-pressed',+b.dataset.v===q[k]);
   clearTimeout(timer);timer=setTimeout(save,250);draw();}
 const plural=(x,w)=>`${x} ${w}${x==='1.0'||x===1?'':'s'}`;
 function draw(){const m=hover??month,l=interp(m/12,cur.T,cur.L),r=l.toFixed(1);
   $('month').value=month;$('monthOut').textContent=m;
   $('big').textContent=`After ${plural(m,'month')}, `+(Math.abs(l)<.05?'the two are level.':l>0?`the US leads by ${plural(r,'month')}.`:`China leads by ${plural((-l).toFixed(1),'month')}.`);
+  const u=interp(m/12,cur.T,cur.U),c=interp(m/12,cur.T,cur.C),gap=Math.abs(u-c),d=diffusion(q,m/12,Math.min(u,c)),who=u>c?'China':'the US';
+  $('difHelp').textContent='Each month, whoever is behind gains this share of the gap with the leader. '+(q.dif===0?'At 0%, nothing spreads between the two.':gap<.05?`At month ${m} the two are level, so it adds nothing.`:`At month ${m}, ${who} is ${gap.toFixed(1)} tenfold gains behind${q.difPath==='constant'?'':` and the rate is ${(100*d).toFixed(0)}%`}, so it gains about ${(d*gap).toFixed(2)} that month.`);
   capChart(m,l);leadChart(m,l);}
 const NS=(t,a,txt)=>`<${t} ${Object.entries(a).map(([k,v])=>`${k}="${v}"`).join(' ')}>${txt??''}</${t}>`;
 function frame(svg,h,y0,y1,step){const w=svg.clientWidth||600,narrow=w<480,M={l:34,r:narrow?74:118,t:12,b:38},X=m=>M.l+(w-M.l-M.r)*m/END,Y=v=>M.t+(h-M.t-M.b)*(1-(v-y0)/(y1-y0));let s='';
@@ -216,6 +226,18 @@ for(const id of['capChart','leadChart']){const g=$(id),at=e=>{const r=g.getBound
   g.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){const m=at(e);if(m!==hover){hover=m;draw();}}});
   g.addEventListener('pointerleave',()=>{if(hover!==null){hover=null;draw();}});
   g.addEventListener('click',e=>{month=at(e);draw();});}
+function modelDiagram(id,extended){const INK='#55595e',ADD='#9a6a08',C=['#e3eefb','#2f6fc0'],P=['#ebe4f7','#6b45a8'],G=['#e0f1ea','#17705f'],A=['#fcefcf',ADD];
+  const box=(x,y,w,t,[f,c],h=50)=>NS('rect',{x:x-w/2,y:y-h/2,width:w,height:h,rx:4,fill:f,stroke:c,'stroke-width':1.3})+t.map((z,i)=>NS('text',{x,y:y+4.5+17*(i-(t.length-1)/2),'text-anchor':'middle','font-size':14,'font-weight':600},z)).join('');
+  const arrow=(d,c=INK,dash)=>NS('path',{d,fill:'none',stroke:c,'stroke-width':1.6,'marker-end':`url(#${id}-${c===INK?'i':'a'})`,...(dash?{'stroke-dasharray':'5 4'}:{})});
+  const head=(k,c)=>`<marker id="${id}-${k}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${c}"/></marker>`;
+  const note=extended?ADD:INK,words=extended?['Grows','each year']:['Held','constant'];
+  $(id).innerHTML=`<defs>${head('i',INK)}${head('a',ADD)}</defs>`
+    +arrow('M110 119L154 57')+arrow('M238 119L198 57')+arrow('M192 234L222 173')+arrow('M312 234L262 173')+arrow('M236 31H438V260H394')
+    +arrow('M50 234L76 173',note,1)+arrow('M84 260H110',note,1)
+    +box(176,31,120,['Better AI'],P)+box(82,145,136,['Compute for','AI development'],C)+box(244,145,116,['AI software'],P)+box(180,260,136,['Compute for','experiments'],C)+box(332,260,120,['Cognitive','labour'],G)
+    +(extended?arrow('M334 145H306',ADD)+box(379,145,88,['Diffusion'],A):'')
+    +words.map((w,i)=>`<text x="44" y="${256+17*i}" text-anchor="middle" font-size="14" font-weight="600" style="fill:${note}">${w}</text>`).join('');}
+modelDiagram('modelBase',false);modelDiagram('modelExt',true);
 addEventListener('hashchange',load);addEventListener('resize',()=>draw());load();
 }
 </script>
