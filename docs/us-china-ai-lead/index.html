@@ -62,7 +62,7 @@ summary{cursor:pointer;font-weight:600;margin-bottom:14px}
 .notes h2{margin:0 0 6px}
 .notes p,.notes ul{margin:0 0 14px}
 .notes li{margin-bottom:4px}
-.notes details{margin:6px 0 20px}
+.notes details{margin:6px 0 20px;scroll-margin-top:120px}
 .eq{background:var(--panel);padding:12px 16px;margin:0 0 14px;overflow-x:auto;font-family:var(--serif);line-height:1.9}
 .eq div{white-space:nowrap}
 @media(max-width:860px){.wrap{padding:0 16px}.models{grid-template-columns:1fr;gap:32px}main{display:flex;flex-direction:column;gap:28px;align-items:stretch}.charts{position:static;order:-1}.controls{width:100%}}
@@ -99,7 +99,7 @@ summary{cursor:pointer;font-weight:600;margin-bottom:14px}
 <figure><h2>This model</h2><svg id="modelExt" viewBox="0 0 450 312" role="img" aria-label="The same diagram with two additions: diffusion from the rival country improves AI software, and both kinds of compute grow each year."></svg><figcaption>The same loop runs once for the US and once for China. The additions are in amber: diffusion, which lets whoever is behind learn from the leader, and compute that grows each year.</figcaption></figure>
 </div>
 <div class="text">
-<details><summary>Equations</summary>
+<details id="equations"><summary>Equations</summary>
 <div class="eq">
 <div><i>C</i> = <i>S</i> + <i>T</i></div>
 <div>d<i>S</i>/d<i>t</i> = <i>R</i> + <i>δ</i> max(0, <i>C</i><sub>rival</sub> − <i>C</i>)</div>
@@ -188,7 +188,10 @@ function load(){const h=new URLSearchParams(location.hash.slice(1));q={...DEF};f
     if(S[k]){const x=parseFloat(v);if(isFinite(x))q[k]=Math.min(S[k].max,Math.max(S[k].min,x));}
     else if((k==='lamPath'||k==='difPath')&&[...$(k).options].some(o=>o.value===v))q[k]=v;}
   if(['pace','gu','gc','limit','alpha','beta','m'].some(k=>q[k]!==DEF[k]))$('more').open=true;sync();update();}
-function save(){const h=new URLSearchParams();for(const k in DEF)if(q[k]!==DEF[k])h.set(k,q[k]);const s=h.toString();history.replaceState(null,'',s?'#'+s:location.pathname+location.search);}
+function save(){const h=new URLSearchParams();for(const k in DEF)if(q[k]!==DEF[k])h.set(k,q[k]);const s=h.toString();if(!s&&atEquations())return;history.replaceState(null,'',s?'#'+s:location.pathname+location.search);}
+// .../#equations opens and scrolls to the equations
+const atEquations=()=>location.hash==='#equations';
+function showEquations(){const d=$('equations');d.open=true;d.scrollIntoView();}
 let timer;function update(){cur=simulate(q);for(const k in S){$(k+'Out').textContent=S[k].fmt(q[k]);$(k).setAttribute('aria-valuetext',S[k].fmt(q[k]));if(S[k].help)$(k+'Help').textContent=S[k].help(q);}
   for(const[id,k]of[['cnPresets','cn'],['usPresets','us']])for(const b of $(id).children)b.setAttribute('aria-pressed',+b.dataset.v===q[k]);
   clearTimeout(timer);timer=setTimeout(save,250);draw();}
@@ -238,7 +241,7 @@ function modelDiagram(id,extended){const INK='#55595e',ADD='#9a6a08',C=['#e3eefb
     +(extended?arrow('M334 145H306',ADD)+box(379,145,88,['Diffusion'],A):'')
     +words.map((w,i)=>`<text x="44" y="${256+17*i}" text-anchor="middle" font-size="14" font-weight="600" style="fill:${note}">${w}</text>`).join('');}
 modelDiagram('modelBase',false);modelDiagram('modelExt',true);
-addEventListener('hashchange',load);addEventListener('resize',()=>draw());load();
+addEventListener('hashchange',()=>atEquations()?showEquations():load());addEventListener('resize',()=>draw());load();if(atEquations()){showEquations();addEventListener('load',showEquations);}
 }
 </script>
 </body>
