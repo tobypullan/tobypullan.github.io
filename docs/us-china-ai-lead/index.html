@@ -96,7 +96,7 @@ summary{cursor:pointer;font-weight:600;margin-bottom:14px}
 <div class="notes">
 <div class="models">
 <figure><h2>Forethought’s model</h2><svg id="modelBase" viewBox="0 0 450 312" role="img" aria-label="Compute for AI development and AI software produce better AI. Compute for experiments and cognitive labour improve AI software. Better AI feeds back into cognitive labour. Both kinds of compute are held constant."></svg><figcaption>One project uses AI to improve its own software. Redrawn from <a href="https://www.forethought.org/research/how-quick-and-big-would-a-software-intelligence-explosion-be">Davidson and Houlden</a>.</figcaption></figure>
-<figure><h2>This model</h2><svg id="modelExt" viewBox="0 0 450 312" role="img" aria-label="The same diagram with two additions: diffusion from the rival country improves AI software, and both kinds of compute grow each year."></svg><figcaption>The same loop runs once for the US and once for China. The additions are in amber: diffusion, which lets whoever is behind learn from the leader, and compute that grows each year.</figcaption></figure>
+<figure><h2>This model</h2><svg id="modelExt" viewBox="0 0 450 312" role="img" aria-label="The same diagram with two additions: diffusion from the rival country improves AI software, and both kinds of compute grow each year."></svg><figcaption>The same loop runs once for the US and once for China. The additions are in black: diffusion, which lets whoever is behind learn from the leader, and compute that grows each year.</figcaption></figure>
 </div>
 <div class="text">
 <details id="equations"><summary>Equations</summary>
@@ -229,17 +229,17 @@ for(const id of['capChart','leadChart']){const g=$(id),at=e=>{const r=g.getBound
   g.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){const m=at(e);if(m!==hover){hover=m;draw();}}});
   g.addEventListener('pointerleave',()=>{if(hover!==null){hover=null;draw();}});
   g.addEventListener('click',e=>{month=at(e);draw();});}
-function modelDiagram(id,extended){const INK='#55595e',ADD='#9a6a08',C=['#e3eefb','#2f6fc0'],P=['#ebe4f7','#6b45a8'],G=['#e0f1ea','#17705f'],A=['#fcefcf',ADD];
-  const box=(x,y,w,t,[f,c],h=50)=>NS('rect',{x:x-w/2,y:y-h/2,width:w,height:h,rx:4,fill:f,stroke:c,'stroke-width':1.3})+t.map((z,i)=>NS('text',{x,y:y+4.5+17*(i-(t.length-1)/2),'text-anchor':'middle','font-size':14,'font-weight':600},z)).join('');
-  const arrow=(d,c=INK,dash)=>NS('path',{d,fill:'none',stroke:c,'stroke-width':1.6,'marker-end':`url(#${id}-${c===INK?'i':'a'})`,...(dash?{'stroke-dasharray':'5 4'}:{})});
-  const head=(k,c)=>`<marker id="${id}-${k}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${c}"/></marker>`;
-  const note=extended?ADD:INK,words=extended?['Grows','each year']:['Held','constant'];
-  $(id).innerHTML=`<defs>${head('i',INK)}${head('a',ADD)}</defs>`
-    +arrow('M110 119L154 57')+arrow('M238 119L198 57')+arrow('M192 234L222 173')+arrow('M312 234L262 173')+arrow('M236 31H438V260H394')
-    +arrow('M50 234L76 173',note,1)+arrow('M84 260H110',note,1)
-    +box(176,31,120,['Better AI'],P)+box(82,145,136,['Compute for','AI development'],C)+box(244,145,116,['AI software'],P)+box(180,260,136,['Compute for','experiments'],C)+box(332,260,120,['Cognitive','labour'],G)
-    +(extended?arrow('M334 145H306',ADD)+box(379,145,88,['Diffusion'],A):'')
-    +words.map((w,i)=>`<text x="44" y="${256+17*i}" text-anchor="middle" font-size="14" font-weight="600" style="fill:${note}">${w}</text>`).join('');}
+function modelDiagram(id,extended){const INK='#1a1a1a',SOFT='#5c5f63',EDGE='#a9aeb4';   // boxes match the page's buttons; additions are solid black, like a selected button
+  const label=(x,y,t,c,w)=>t.map((z,i)=>`<text x="${x}" y="${y+4.5+17*(i-(t.length-1)/2)}" text-anchor="middle" font-size="13.5" font-weight="${w}" style="fill:${c}">${z}</text>`).join('');
+  const box=(x,y,w,t,added)=>NS('rect',{x:x-w/2,y:y-24,width:w,height:48,rx:4,fill:added?INK:'#fff',stroke:added?INK:EDGE})+label(x,y,t,added?'#fff':INK,added?600:400);
+  const arrow=(d,added,dash)=>NS('path',{d,fill:'none',stroke:added?INK:SOFT,'stroke-width':added?2:1.3,'marker-end':`url(#${id}-${added?'a':'i'})`,...(dash?{'stroke-dasharray':'5 4'}:{})});
+  const head=(k,c,w)=>`<marker id="${id}-${k}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="${w}" markerHeight="${w}" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 1L10 5L0 9z" fill="${c}"/></marker>`;
+  $(id).innerHTML=`<defs>${head('i',SOFT,10)}${head('a',INK,12)}</defs>`
+    +arrow('M110 121L154 56')+arrow('M238 121L198 56')+arrow('M192 236L222 170')+arrow('M312 236L262 170')+arrow('M236 31H438V260H393')
+    +arrow('M50 234L76 170',extended,1)+arrow('M82 260H111',extended,1)
+    +box(176,31,120,['Better AI'])+box(82,145,136,['Compute for','AI development'])+box(244,145,116,['AI software'])+box(180,260,136,['Compute for','experiments'])+box(332,260,120,['Cognitive','labour'])
+    +(extended?arrow('M334 145H303',1)+box(379,145,88,['Diffusion'],1):'')
+    +label(43,260,extended?['Grows','each year']:['Held','constant'],extended?INK:SOFT,extended?600:400);}
 modelDiagram('modelBase',false);modelDiagram('modelExt',true);
 addEventListener('hashchange',()=>atEquations()?showEquations():load());addEventListener('resize',()=>draw());load();if(atEquations()){showEquations();addEventListener('load',showEquations);}
 }
